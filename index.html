@@ -1,8 +1,81 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>גאו קרמיקה תכנון חיפויים</title>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>גאו קרמיקה</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#231f20"><meta name="description" content="תכנון חיפויים, הדמיות וכתב כמויות">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#231f20"><meta name="description" content="מערכת תכנון חיפויים">
+<link rel="stylesheet" href="style.css">
+<style>
+html.locked body > *:not(#lock-screen) { display: none !important; }
+#lock-screen {
+  position: fixed; inset: 0; background: #1a1818; display: flex; align-items: center; justify-content: center; z-index: 999999;
+  font-family: system-ui, -apple-system, sans-serif; color: #fff; padding: 20px;
+}
+.lock-card {
+  background: #252223; border: 1px solid #3d3839; border-radius: 16px; padding: 32px 24px; width: 100%; max-width: 360px;
+  text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.lock-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+.lock-card p { margin: 0 0 24px; font-size: 14px; color: #a09a98; }
+.lock-input {
+  width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #4a4445; background: #181617; color: #fff;
+  font-size: 16px; text-align: center; margin-bottom: 16px; outline: none; box-sizing: border-box; letter-spacing: 2px;
+}
+.lock-input:focus { border-color: #d32f2f; }
+.lock-btn {
+  width: 100%; padding: 14px; border-radius: 10px; border: none; background: #d32f2f; color: #fff; font-size: 16px;
+  font-weight: 600; cursor: pointer; transition: background 0.2s;
+}
+.lock-btn:active { background: #b71c1c; }
+.lock-err { color: #ff5252; font-size: 13px; margin-top: 12px; display: none; }
+</style>
+<script>
+(function() {
+  var H = "1881bdb956a09c337e54d8e5ef50eeb9de1ffa76b0e6a40b6e53548105a26334";
+  if (localStorage.getItem("geo_auth_token") !== H) {
+    document.documentElement.classList.add("locked");
+  }
+})();
+</script>
+</head><body>
+<div id="lock-screen" style="display:none">
+  <div class="lock-card">
+    <h2>גאו קרמיקה</h2>
+    <p>מערכת פרטית ומאובטחת</p>
+    <form id="lock-form" onsubmit="event.preventDefault(); verifyPass();">
+      <input type="password" id="lock-pass" class="lock-input" placeholder="הזן סיסמת כניסה..." autocomplete="current-password" autofocus>
+      <button type="submit" class="lock-btn">כניסה למערכת</button>
+      <div id="lock-err" class="lock-err">סיסמה שגויה, נסה שוב.</div>
+    </form>
+  </div>
+</div>
+<script>
+(function() {
+  var H = "1881bdb956a09c337e54d8e5ef50eeb9de1ffa76b0e6a40b6e53548105a26334";
+  var isLocked = localStorage.getItem("geo_auth_token") !== H;
+  var ls = document.getElementById("lock-screen");
+  if (isLocked && ls) {
+    ls.style.display = "flex";
+  }
+  async function sha256(str) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+  window.verifyPass = async function() {
+    var p = document.getElementById("lock-pass").value;
+    var hash = await sha256(p);
+    if (hash === H) {
+      localStorage.setItem("geo_auth_token", H);
+      document.documentElement.classList.remove("locked");
+      if (ls) ls.remove();
+    } else {
+      var err = document.getElementById("lock-err");
+      if (err) err.style.display = "block";
+      document.getElementById("lock-pass").value = "";
+    }
+  };
+})();
+</script>
 <header id="top"><a href="#clients" id="brand" aria-label="גאו קרמיקה"></a>
 <nav><a href="#clients" id="navC">לקוחות</a><a href="#catalog" id="navP">מאגר</a><a href="#reports" id="navR">דוחות</a><a href="#settings" id="navS">הגדרות</a></nav><span id="saved" role="status"></span></header>
 <main id="app"><p class="wait">טוען את הלקוחות והמאגר…</p></main>
